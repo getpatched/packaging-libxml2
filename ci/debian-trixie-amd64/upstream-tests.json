@@ -2,29 +2,59 @@
   "schemaVersion": 1,
   "suites": [
     {
-      "name": "Build bundled libxml2 unit tests",
+      "name": "libxml2 upstream make check with pinned XML corpora",
       "command": [
-        "make",
-        "-C",
-        "builddir/main",
-        "testchar",
-        "testdict"
+        "bash",
+        "-euo",
+        "pipefail",
+        "-c",
+        "tar -xJf /test-assets/libxml2-2.9.14.tar.xz --strip-components=1 libxml2-2.9.14/test libxml2-2.9.14/result libxml2-2.9.14/xstc\ntar -xzf /test-assets/xmlts20080827.tar.gz -C builddir/main\ntest -f builddir/main/xmlconf/xmlconf.xml\nmkdir -p xstc/Tests/Metadata\ntar -xzf /test-assets/xsts-2004-01-14.tar.gz -C xstc Tests/Datatypes Tests/Metadata/NISTXMLSchemaDatatypes.testSet\ntar -xzf /test-assets/xsts-2002-01-16.tar.gz -C xstc/Tests --strip-components=1 xmlschema2002-01-16/suntest xmlschema2002-01-16/msxsdtest\ntar -xzf /test-assets/xsts-2002-01-16.tar.gz -C xstc/Tests/Metadata --strip-components=1 xmlschema2002-01-16/SunXMLSchema1-0-20020116.testSet xmlschema2002-01-16/MSXMLSchema1-0-20020116.testSet\ntest ! -e builddir/main/xstc/Tests\nln -s \"$PWD/xstc/Tests\" builddir/main/xstc/Tests\nmake -C builddir/main check 2>&1 | tee /build/libxml2-upstream-check.log\nif grep -Eq '^Total 0 tests' /build/libxml2-upstream-check.log; then\n  echo 'An upstream runner executed zero tests' >&2\n  exit 1\nfi\n"
+      ],
+      "timeoutSeconds": 1800
+    },
+    {
+      "name": "libxml2 runtest nonzero execution evidence",
+      "command": [
+        "bash",
+        "-euo",
+        "pipefail",
+        "-c",
+        "cd builddir/main\n./runtest 2>&1 | tee /build/libxml2-runtest.log\ngrep -Eq \"^Total [1-9][0-9]* tests\" /build/libxml2-runtest.log\n"
       ],
       "timeoutSeconds": 600
     },
     {
-      "name": "libxml2 character unit tests",
+      "name": "libxml2 testrecurse nonzero execution evidence",
       "command": [
-        "builddir/main/testchar"
+        "bash",
+        "-euo",
+        "pipefail",
+        "-c",
+        "cd builddir/main\n./testrecurse 2>&1 | tee /build/libxml2-testrecurse.log\ngrep -Eq \"^Total [1-9][0-9]* tests\" /build/libxml2-testrecurse.log\n"
       ],
       "timeoutSeconds": 600
     },
     {
-      "name": "libxml2 dictionary unit tests",
+      "name": "libxml2 runxmlconf nonzero execution evidence",
       "command": [
-        "builddir/main/testdict"
+        "bash",
+        "-euo",
+        "pipefail",
+        "-c",
+        "cd builddir/main\n./runxmlconf 2>&1 | tee /build/libxml2-runxmlconf.log\ngrep -Eq \"^Total [1-9][0-9]* tests\" /build/libxml2-runxmlconf.log\n"
       ],
       "timeoutSeconds": 600
+    },
+    {
+      "name": "libxml2 external XSD RelaxNG and XSTC suites",
+      "command": [
+        "bash",
+        "-euo",
+        "pipefail",
+        "-c",
+        "cd builddir/main\n./runsuite 2>&1 | tee /build/libxml2-runsuite.log\ntest \"$(grep -Ec '^Ran [1-9][0-9]* tests' /build/libxml2-runsuite.log)\" -eq 6\ngrep -Eq '^Total [1-9][0-9]* tests' /build/libxml2-runsuite.log\n"
+      ],
+      "timeoutSeconds": 1800
     }
   ]
 }
