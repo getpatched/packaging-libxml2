@@ -6,17 +6,17 @@ GetPatched maintains selected, tested security backports for package versions wh
 
 | Target ID | Pinned source | GetPatched version | CVE | State |
 |---|---|---|---|---|
-| `ubuntu-focal-amd64` | `2.9.10+dfsg-5ubuntu0.20.04.10` | `2.9.10+dfsg-5ubuntu0.20.04.10+getpatched1` | CVE-2025-49794, CVE-2025-49796 | Existing sponsor-first development candidate |
+| `ubuntu-focal-amd64` | `2.9.10+dfsg-5ubuntu0.20.04.10` | `2.9.10+dfsg-5ubuntu0.20.04.10+getpatched1` | CVE-2025-49794, CVE-2025-49796 | Sponsor-first binary. [Matching source is public](https://github.com/getpatched/packaging-libxml2/releases/tag/getpatched-source/ubuntu-focal-amd64/2.9.10%2Bdfsg-5ubuntu0.20.04.10%2Bgetpatched1). |
 | `debian-bookworm-amd64` | `2.9.14+dfsg-1.3~deb12u6` | `2.9.14+dfsg-1.3~deb12u6+getpatched1` | CVE-2026-6653 | Policy-matched hosted verification passed in [run 41575270372](https://github.com/getpatched/platform/actions/runs/41575270372) |
 | `debian-trixie-amd64` | `2.12.7+dfsg+really2.9.14-2.1+deb13u3` | `2.12.7+dfsg+really2.9.14-2.1+deb13u3+getpatched1` | CVE-2026-6653 | Policy-matched hosted verification passed in [run 41575930432](https://github.com/getpatched/platform/actions/runs/41575930432) |
 
-The Debian targets are free and public-after-checks; no sponsor delay applies. Both hosted runs built the exact pinned source, reproduced the use-after-free on the installed baseline, passed the patched installed regression and `xmllint` consumer check, cleared CVE-2026-6653 in the candidate-only package-aware scan, and passed isolated signed APT-client verification. Raw Trivy 0.70 still reports CVE-2026-6653 on the candidate packages because its Debian records do not contain a GetPatched fixed version; that result is retained and is not called clean. Recipe changes are tracked in source PR [#10](https://github.com/getpatched/packaging-libxml2/pull/10). The candidates are unreleased; no production package or signed APT index is published.
+The Debian targets are free and public-after-checks; no sponsor delay applies. Both hosted runs built the exact pinned source, reproduced the use-after-free on the installed baseline, passed the patched installed regression and `xmllint` consumer check, cleared CVE-2026-6653 in the candidate-only package-aware scan, and passed isolated signed APT-client verification. Raw Trivy 0.70 still reports CVE-2026-6653 on the candidate packages because its Debian records do not contain a GetPatched fixed version; that result is retained and is not called clean. Recipe changes are tracked in source PR [#10](https://github.com/getpatched/packaging-libxml2/pull/10). The Debian candidates in this table remain unpublished. The current Platform release matrix excludes both Debian targets.
 
 ## Recipe structure and target support
 
 package-manifest.json is the package index. Each target file holds its exact base, source publication, pinned .dsc and source archives, supported source versions, package version, binary names, patch IDs, and changelog entry. The platform repository's packages.json separately pins the target's build image, snapshot repositories, runner, scan ecosystem, release policy, and whether repository publication is supported.
 
-A target ID names a distribution, release codename, and architecture, such as ubuntu-focal-amd64 or debian-bookworm-arm64. Add another target as a separate file under targets/<distribution>/<codename>-<architecture>.json, then add its independent platform profile and package policy. Ubuntu Focal amd64 is an existing development target. The Debian Bookworm and Trixie amd64 targets passed hosted exact-source builds, installed regressions, before/after scans, consumer checks, and signed temporary APT client tests. Debian package publication is disabled; arm64 is not claimed.
+A target ID names a distribution, release codename, and architecture, such as ubuntu-focal-amd64 or debian-bookworm-arm64. Add another target as a separate file under targets/<distribution>/<codename>-<architecture>.json, then add its independent platform profile and package policy. Package CI tests amd64 user-space behavior inside Linux containers using the runner's host kernel. No specific kernel version is configured. The Debian Bookworm and Trixie amd64 targets passed hosted exact-source builds, installed regressions, before/after scans, consumer checks, and signed temporary APT client tests. Debian package publication is disabled; arm64 is not claimed.
 
 The fetched source is the distribution's complete source package, including distro-specific packaging and existing patches. An upstream Git submodule alone would omit that state. Source files are pinned by URL, size, and SHA-256. For the Debian targets, signed Sources indexes authenticate the descriptor and source archive hashes; the individual .dsc uploader signatures have not been separately verified. The Ubuntu Focal descriptor has the existing limitation recorded in its target file.
 
@@ -38,16 +38,8 @@ GetPatched-authored recipes, patches, tests, and documentation are MIT-licensed 
 
 ## Build and verification
 
-From a clean checkout on a disposable Linux Docker host:
+Run [Package CI](https://github.com/getpatched/packaging-libxml2/actions/workflows/package-ci.yml) with `drift` off. Select `getpatched/focal` for the maintained Focal recipe, `getpatched/debian-bookworm` for Bookworm, or `getpatched/debian-trixie` for Trixie. The workflow builds the versions in the selected branch's manifest. Use the job for your target and its retained source, toolchain, test, and scan evidence. The Debian branches can contain newer GetPatched versions than the Focal manifest's Debian entries above.
 
-    git clone https://github.com/getpatched/platform.git
-    git -C platform checkout d0b53ed9d3eb2ae43f9fbb3d4ac20b7036207dd3
-    git clone --branch getpatched/debian-bookworm https://github.com/getpatched/packaging-libxml2.git packaging-libxml2-bookworm
-    python3 platform/scripts/build-package.py --source packaging-libxml2-bookworm --target debian-bookworm-amd64 --output build/libxml2-bookworm
+The jobs include configured upstream and installed-package checks, compatibility checks, paired scans, and installation through a temporary signed APT repository. Package CI leaves production unchanged. [Focal evidence](https://github.com/getpatched/packaging-libxml2/actions/runs/48881643035#artifacts) · [Bookworm evidence](https://github.com/getpatched/packaging-libxml2/actions/runs/48882066486#artifacts) · [Trixie evidence](https://github.com/getpatched/packaging-libxml2/actions/runs/48882073135#artifacts)
 
-For Trixie, check out its target branch and use the same pinned platform revision:
-
-    git clone --branch getpatched/debian-trixie https://github.com/getpatched/packaging-libxml2.git packaging-libxml2-trixie
-    python3 platform/scripts/build-package.py --source packaging-libxml2-trixie --target debian-trixie-amd64 --output build/libxml2-trixie
-
-The builder consumes the target's pinned inputs, runs baseline and patched installed-package checks, retains scan evidence, and tests signed APT installation of the binary and source packages. It does not publish binaries. Ubuntu Pro/ESM compatibility is not tested or claimed. The prior full-source snapshot remains on the legacy branch: https://github.com/getpatched/packaging-libxml2/tree/legacy
+For Focal, the Platform [operations runbook](https://github.com/getpatched/platform/blob/main/docs/operations-runbook.md#candidate-build-and-release) documents the separate installed baseline and patched regressions and release process. Ubuntu Pro/ESM compatibility remains outside the tested scope. The prior full-source snapshot is available on the [legacy branch](https://github.com/getpatched/packaging-libxml2/tree/legacy).
