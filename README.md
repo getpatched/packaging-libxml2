@@ -44,6 +44,8 @@ GetPatched-authored recipes, patches, tests, and documentation are MIT-licensed 
 
 ## Build and verification
 
+[Package CI](https://github.com/getpatched/packaging-libxml2/actions/workflows/package-ci.yml) runs after pushes to `getpatched/focal`, `getpatched/debian-bookworm`, and `getpatched/debian-trixie`. It builds every target in the pushed commit's manifest, runs the configured upstream and installed-package checks, and verifies binary installation through a temporary signed APT repository. The weekly workflow on the default branch checks source and dependency drift. Package CI has no release publication step.
+
 From a clean checkout on a disposable Linux Docker host:
 
     git clone https://github.com/getpatched/platform.git
