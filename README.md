@@ -6,7 +6,7 @@ GetPatched maintains selected, tested security backports for package versions wh
 
 | Target ID | Pinned source | GetPatched version | CVE | State |
 |---|---|---|---|---|
-| `ubuntu-focal-amd64` | [`2.9.10+dfsg-5ubuntu0.20.04.10`](targets/ubuntu/focal-amd64.json) | `2.9.10+dfsg-5ubuntu0.20.04.10+getpatched1` | CVE-2025-49794, CVE-2025-49796 | Sponsor-first binary. [Matching source is public](https://github.com/getpatched/packaging-libxml2/releases/tag/getpatched-source/ubuntu-focal-amd64/2.9.10%2Bdfsg-5ubuntu0.20.04.10%2Bgetpatched1). |
+| `ubuntu-focal-amd64` | [`2.9.10+dfsg-5ubuntu0.20.04.10`](targets/ubuntu/focal-amd64.json) | `2.9.10+dfsg-5ubuntu0.20.04.10+getpatched1` | CVE-2025-49794, CVE-2025-49796 | Binary in the sponsor window as of 12 December 2026. [Recorded deadline](https://github.com/getpatched/platform/blob/main/evidence/production-apt-libxml2-sponsor-window-20261207.json) · [Public source](https://github.com/getpatched/packaging-libxml2/releases/tag/getpatched-source/ubuntu-focal-amd64/2.9.10%2Bdfsg-5ubuntu0.20.04.10%2Bgetpatched1). |
 | `debian-bookworm-amd64` | [`2.9.14+dfsg-1.3~deb12u6`](targets/debian/bookworm-amd64.json) | `2.9.14+dfsg-1.3~deb12u6+getpatched1` | CVE-2026-6653 | Policy-matched hosted verification passed in [run 41575270372](https://github.com/getpatched/platform/actions/runs/41575270372) |
 | `debian-trixie-amd64` | [`2.12.7+dfsg+really2.9.14-2.1+deb13u3`](targets/debian/trixie-amd64.json) | `2.12.7+dfsg+really2.9.14-2.1+deb13u3+getpatched1` | CVE-2026-6653 | Policy-matched hosted verification passed in [run 41575930432](https://github.com/getpatched/platform/actions/runs/41575930432) |
 
@@ -38,7 +38,7 @@ GetPatched-authored recipes, patches, tests, and documentation are MIT-licensed 
 
 ## Build and verification
 
-Maintainers with repository write access can run [Package CI](https://github.com/getpatched/packaging-libxml2/actions/workflows/package-ci.yml) with `drift` off. Select `getpatched/focal` for the maintained Focal recipe, `getpatched/debian-bookworm` for Bookworm, or `getpatched/debian-trixie` for Trixie. The workflow builds the versions in the selected branch's manifest. Use your target's public job logs. Build-input artifacts are retained for 30 days, and test and scan artifacts for 14 days. The Debian branches can contain newer GetPatched versions than the Focal manifest's Debian entries above.
+Maintainers with repository write access can run [Package CI](https://github.com/getpatched/packaging-libxml2/actions/workflows/package-ci.yml) with `drift` off. Select `getpatched/focal` for the maintained Focal recipe, `getpatched/debian-bookworm` for Bookworm, or `getpatched/debian-trixie` for Trixie. The workflow builds the versions in the selected branch's manifest. Use your target's public job logs. Build-input artifacts are retained for 30 days, and test and scan artifacts for 14 days. The maintained Trixie branch pins `2.12.7+dfsg+really2.9.14-2.1+deb13u3+getpatched4`. The `+getpatched1` row above describes the recipe on this Focal branch.
 
 The jobs include configured upstream and installed-package checks, compatibility checks, paired scans, and binary installation through a temporary signed APT repository. Package CI leaves production unchanged. [Focal evidence](https://github.com/getpatched/packaging-libxml2/actions/runs/48881643035#artifacts) · [Bookworm evidence](https://github.com/getpatched/packaging-libxml2/actions/runs/48882066486#artifacts) · [Trixie evidence](https://github.com/getpatched/packaging-libxml2/actions/runs/48882073135#artifacts)
 
