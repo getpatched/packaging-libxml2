@@ -10,7 +10,8 @@
         "testchar",
         "testdict"
       ],
-      "timeoutSeconds": 600
+      "timeoutSeconds": 600,
+      "setup": true
     },
     {
       "name": "libxml2 character unit tests",
